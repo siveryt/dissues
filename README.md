@@ -46,6 +46,16 @@ docker-compose down
 - ✅ Easy resource management
 - ✅ Simple deployment to cloud providers
 
+**Pre-built Images:**
+
+Pull from GitHub Container Registry:
+```bash
+docker pull ghcr.io/OWNER/dissues:latest
+docker run -d --env-file .env -p 3000:3000 -v $(pwd)/data:/app/data ghcr.io/OWNER/dissues:latest
+```
+
+See [GHCR-PUBLISH.md](file:///Users/christian/Developer/dissues/GHCR-PUBLISH.md) for publishing your own images.
+
 ---
 
 ## 🆕 Multi-Repository Support

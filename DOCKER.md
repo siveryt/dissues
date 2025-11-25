@@ -1,6 +1,85 @@
 # Docker Quick Reference
 
+## Publishing to GitHub Container Registry (GHCR)
+
+### Automatic Publishing (GitHub Actions)
+
+The repository includes a GitHub Actions workflow that automatically builds and publishes Docker images to GHCR.
+
+**Triggers:**
+- **Push to `main`** - Publishes `latest` tag
+- **Version tags** (e.g., `v1.0.0`) - Publishes version tags
+- **Manual trigger** - Via GitHub Actions UI
+
+**Published images:**
+```
+ghcr.io/OWNER/dissues:latest
+ghcr.io/OWNER/dissues:main
+ghcr.io/OWNER/dissues:v1.0.0
+ghcr.io/OWNER/dissues:1.0
+ghcr.io/OWNER/dissues:1
+```
+
+### Manual Publishing
+
+#### Prerequisites
+```bash
+# Create a GitHub Personal Access Token with `write:packages` scope
+# https://github.com/settings/tokens
+
+# Login to GHCR
+echo $GITHUB_TOKEN | docker login ghcr.io -u YOUR_USERNAME --password-stdin
+```
+
+#### Build and Push
+```bash
+# Build locally
+./scripts/build-docker.sh v1.0.0
+
+# Push to GHCR
+./scripts/push-docker.sh v1.0.0
+```
+
+Or manually:
+```bash
+# Build
+docker build -t ghcr.io/OWNER/dissues:latest .
+
+# Push
+docker push ghcr.io/OWNER/dissues:latest
+```
+
+### Pull Published Image
+
+```bash
+# Pull latest
+docker pull ghcr.io/OWNER/dissues:latest
+
+# Pull specific version
+docker pull ghcr.io/OWNER/dissues:v1.0.0
+
+# Run
+docker run -d \
+  --name dissues-bot \
+  --env-file .env \
+  -p 3000:3000 \
+  -v $(pwd)/data:/app/data \
+  ghcr.io/OWNER/dissues:latest
+```
+
+### Using in docker-compose.yml
+
+```yaml
+services:
+  dissues-bot:
+    image: ghcr.io/OWNER/dissues:latest
+    # ... rest of config
+```
+
+---
+
 ## Quick Commands
+
 
 ### Start the bot
 ```bash
