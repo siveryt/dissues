@@ -34,22 +34,30 @@ export class IssueTracker {
     async addEntry(
         messageId: string,
         channelId: string,
-        issueNumber: number
+        issueNumber: number,
+        owner: string,
+        repo: string
     ): Promise<void> {
         const entry: IssueTrackingEntry = {
             messageId,
             channelId,
             issueNumber,
+            owner,
+            repo,
             createdAt: new Date().toISOString(),
         };
 
         this.data.entries.push(entry);
         await this.save();
-        console.log(`Added tracking entry: message ${messageId} -> issue #${issueNumber}`);
+        console.log(`Added tracking entry: message ${messageId} -> issue ${owner}/${repo}#${issueNumber}`);
     }
 
-    getEntriesByIssue(issueNumber: number): IssueTrackingEntry[] {
-        return this.data.entries.filter((entry) => entry.issueNumber === issueNumber);
+    getEntriesByIssue(issueNumber: number, owner: string, repo: string): IssueTrackingEntry[] {
+        return this.data.entries.filter((entry) =>
+            entry.issueNumber === issueNumber &&
+            entry.owner === owner &&
+            entry.repo === repo
+        );
     }
 
     getEntryByMessage(messageId: string): IssueTrackingEntry | undefined {

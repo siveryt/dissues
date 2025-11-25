@@ -1,8 +1,7 @@
 import { EmbedBuilder } from 'discord.js';
 import { GitHubIssue } from '../types';
-import { config } from '../config';
 
-export function buildIssueEmbed(issue: GitHubIssue): EmbedBuilder {
+export function buildIssueEmbed(issue: GitHubIssue, owner: string, repo: string): EmbedBuilder {
     const embed = new EmbedBuilder()
         .setTitle(`Issue #${issue.number}: ${issue.title}`)
         .setURL(issue.html_url)
@@ -57,7 +56,7 @@ export function buildIssueEmbed(issue: GitHubIssue): EmbedBuilder {
 
     // Add repository info in footer
     embed.setFooter({
-        text: `${config.github.owner}/${config.github.repo}`,
+        text: `${owner}/${repo}`,
     });
 
     // Set author thumbnail

@@ -12,14 +12,16 @@ export class GitHubService {
     }
 
     async createIssue(
+        owner: string,
+        repo: string,
         title: string,
         body: string,
         labels?: string[]
     ): Promise<GitHubIssue> {
         try {
             const response = await this.octokit.issues.create({
-                owner: config.github.owner,
-                repo: config.github.repo,
+                owner,
+                repo,
                 title,
                 body,
                 labels,
@@ -27,23 +29,23 @@ export class GitHubService {
 
             return response.data as GitHubIssue;
         } catch (error) {
-            console.error('Error creating GitHub issue:', error);
-            throw new Error('Failed to create GitHub issue');
+            console.error(`Error creating GitHub issue in ${owner}/${repo}:`, error);
+            throw new Error(`Failed to create GitHub issue in ${owner}/${repo}`);
         }
     }
 
-    async getIssue(issueNumber: number): Promise<GitHubIssue> {
+    async getIssue(owner: string, repo: string, issueNumber: number): Promise<GitHubIssue> {
         try {
             const response = await this.octokit.issues.get({
-                owner: config.github.owner,
-                repo: config.github.repo,
+                owner,
+                repo,
                 issue_number: issueNumber,
             });
 
             return response.data as GitHubIssue;
         } catch (error) {
-            console.error(`Error fetching GitHub issue #${issueNumber}:`, error);
-            throw new Error(`Failed to fetch GitHub issue #${issueNumber}`);
+            console.error(`Error fetching GitHub issue ${owner}/${repo}#${issueNumber}:`, error);
+            throw new Error(`Failed to fetch GitHub issue ${owner}/${repo}#${issueNumber}`);
         }
     }
 }

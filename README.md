@@ -48,6 +48,28 @@ docker-compose down
 
 ---
 
+## 🆕 Multi-Repository Support
+
+The bot now supports multiple GitHub repositories! Configure which repos users can create issues in:
+
+```env
+# Multiple repositories with dropdown selection
+GITHUB_REPOS=owner1/repo1:Label 1,owner2/repo2:Label 2
+
+# Set a default repository (optional)
+GITHUB_DEFAULT_REPO=owner1/repo1
+```
+
+**Features:**
+- 📋 Dropdown menu in `/issue-create` and `/issue-embed` commands
+- 🎯 Default repository fallback
+- ✨ Automatic hiding of dropdown when only one repo
+- 🔄 Full webhook support across all repositories
+
+See [MULTI-REPO.md](file:///Users/christian/Developer/dissues/MULTI-REPO.md) for detailed configuration guide.
+
+---
+
 ## Setup (Manual Installation)
 
 ### 1. Install Dependencies

@@ -2,6 +2,8 @@ export interface IssueTrackingEntry {
     messageId: string;
     channelId: string;
     issueNumber: number;
+    owner: string;
+    repo: string;
     createdAt: string;
 }
 

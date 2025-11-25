@@ -8,9 +8,11 @@ export async function handleIssueEvent(
     payload: GitHubWebhookPayload,
     client: Client
 ): Promise<void> {
-    const { action, issue } = payload;
+    const { action, issue, repository } = payload;
+    const owner = repository.owner.login;
+    const repo = repository.name;
 
-    console.log(`Received GitHub webhook: ${action} for issue #${issue.number}`);
+    console.log(`Received GitHub webhook: ${action} for issue ${owner}/${repo}#${issue.number}`);
 
     // Only handle these actions
     const supportedActions = ['opened', 'edited', 'closed', 'reopened', 'labeled', 'unlabeled'];
@@ -20,14 +22,14 @@ export async function handleIssueEvent(
     }
 
     // Find all Discord messages tracking this issue
-    const entries = issueTracker.getEntriesByIssue(issue.number);
+    const entries = issueTracker.getEntriesByIssue(issue.number, owner, repo);
 
     if (entries.length === 0) {
-        console.log(`No Discord messages tracking issue #${issue.number}`);
+        console.log(`No Discord messages tracking issue ${owner}/${repo}#${issue.number}`);
         return;
     }
 
-    console.log(`Updating ${entries.length} Discord message(s) for issue #${issue.number}`);
+    console.log(`Updating ${entries.length} Discord message(s) for issue ${owner}/${repo}#${issue.number}`);
 
     // Update all messages with the new issue data
     for (const entry of entries) {
@@ -47,10 +49,10 @@ export async function handleIssueEvent(
             }
 
             // Fetch the latest issue data to ensure we have all fields
-            const latestIssue = await githubService.getIssue(issue.number);
+            const latestIssue = await githubService.getIssue(owner, repo, issue.number);
 
             // Build updated embed
-            const embed = buildIssueEmbed(latestIssue);
+            const embed = buildIssueEmbed(latestIssue, owner, repo);
 
             // Update the message
             await message.edit({ embeds: [embed] });
