@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  dissues-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dissues-bot
+    restart: unless-stopped
+    
+    # Environment variables from .env file
+    env_file:
+      - .env
+    
+    # Port mapping for webhook server
+    ports:
+      - "${WEBHOOK_PORT:-3000}:3000"
+    
+    # Persistent volume for issue tracking data
+    volumes:
+      - ./data:/app/data
+    
+    # Resource limits (optional but recommended)
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s
+      retries: 3
+    
+    # Logging configuration
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

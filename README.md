@@ -17,7 +17,38 @@ A TypeScript Discord bot that integrates with GitHub to create and embed issues,
 - A GitHub Personal Access Token with `repo` scope ([Create one here](https://github.com/settings/tokens))
 - A public URL for webhook delivery (or ngrok for testing)
 
-## Setup
+## Quick Start with Docker 🐳
+
+The easiest way to run the bot is using Docker:
+
+```bash
+# 1. Clone/navigate to the project
+cd /Users/christian/Developer/dissues
+
+# 2. Create and configure .env file
+cp .env.example .env
+# Edit .env with your credentials
+
+# 3. Run with Docker Compose
+docker-compose up -d
+
+# 4. View logs
+docker-compose logs -f
+
+# 5. Stop the bot
+docker-compose down
+```
+
+**Docker Benefits:**
+- ✅ No need to install Node.js or dependencies
+- ✅ Consistent environment across all platforms
+- ✅ Automatic restarts on failure
+- ✅ Easy resource management
+- ✅ Simple deployment to cloud providers
+
+---
+
+## Setup (Manual Installation)
 
 ### 1. Install Dependencies
 
@@ -199,6 +230,144 @@ The bot uses a simple JSON file (`data/issues.json`) to track which Discord mess
 - Redis
 - SQLite
 
+## Docker Deployment
+
+### Building the Image
+
+```bash
+# Build the Docker image
+docker build -t dissues-bot .
+
+# Run the container
+docker run -d \
+  --name dissues-bot \
+  --env-file .env \
+  -p 3000:3000 \
+  -v $(pwd)/data:/app/data \
+  dissues-bot
+```
+
+### Using Docker Compose (Recommended)
+
+```bash
+# Start the bot in detached mode
+docker-compose up -d
+
+# View logs
+docker-compose logs -f dissues-bot
+
+# Restart the bot
+docker-compose restart
+
+# Stop and remove containers
+docker-compose down
+
+# Rebuild after code changes
+docker-compose up -d --build
+```
+
+### Docker with ngrok for Testing
+
+```bash
+# Terminal 1: Start the bot
+docker-compose up
+
+# Terminal 2: Start ngrok pointing to the container
+ngrok http 3000
+```
+
+### Production Deployment
+
+**Docker Cloud Platforms:**
+
+1. **Railway** (Easiest)
+   ```bash
+   # Install Railway CLI
+   npm i -g @railway/cli
+   
+   # Deploy
+   railway login
+   railway init
+   railway up
+   ```
+
+2. **Fly.io**
+   ```bash
+   # Install Fly CLI
+   curl -L https://fly.io/install.sh | sh
+   
+   # Deploy
+   fly launch
+   fly deploy
+   ```
+
+3. **DigitalOcean App Platform**
+   - Connect GitHub repository
+   - Select Dockerfile deployment
+   - Add environment variables
+   - Deploy
+
+4. **AWS ECS/Fargate**
+   ```bash
+   # Push to ECR
+   aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin <account>.dkr.ecr.us-east-1.amazonaws.com
+   docker tag dissues-bot:latest <account>.dkr.ecr.us-east-1.amazonaws.com/dissues-bot:latest
+   docker push <account>.dkr.ecr.us-east-1.amazonaws.com/dissues-bot:latest
+   ```
+
+### Environment Variables in Docker
+
+Create a `.env` file in the project root (already gitignored):
+
+```env
+DISCORD_TOKEN=your_token_here
+DISCORD_CLIENT_ID=your_client_id_here
+GITHUB_TOKEN=ghp_your_token_here
+GITHUB_OWNER=your-username
+GITHUB_REPO=your-repo
+WEBHOOK_PORT=3000
+WEBHOOK_SECRET=random_secret_here
+WEBHOOK_PATH=/webhook/github
+```
+
+Docker Compose will automatically load these variables.
+
+### Container Health Checks
+
+The container includes built-in health checks:
+
+```bash
+# Check container health status
+docker ps
+
+# View health check logs
+docker inspect --format='{{json .State.Health}}' dissues-bot | jq
+```
+
+The health check pings the `/health` endpoint every 30 seconds.
+
+### Data Persistence
+
+Issue tracking data is stored in `./data/issues.json` and persisted via Docker volume:
+
+```yaml
+volumes:
+  - ./data:/app/data
+```
+
+This ensures your data survives container restarts and updates.
+
+### Resource Limits
+
+The `docker-compose.yml` includes sensible defaults:
+
+- **Memory**: 256MB reserved, 512MB limit
+- **CPU**: 0.5 cores reserved, 1 core limit
+
+Adjust these based on your needs and server capacity.
+
+---
+
 ## Troubleshooting
 
 **Commands not appearing in Discord:**
@@ -221,6 +390,13 @@ The bot uses a simple JSON file (`data/issues.json`) to track which Discord mess
 - Grant bot "Manage Messages" permission in channels
 - Ensure bot role is high enough in server hierarchy
 
+**Docker-specific issues:**
+- **Container not starting**: Check logs with `docker-compose logs`
+- **Port already in use**: Change `WEBHOOK_PORT` in `.env`
+- **Permission denied on data folder**: Run `chmod 777 data/` (or use proper user mapping)
+- **Environment variables not loading**: Ensure `.env` file exists and is properly formatted
+- **Health check failing**: Verify the bot started successfully by checking logs
+
 ## Security Notes
 
 - Never commit `.env` or `data/issues.json` to version control
@@ -228,6 +404,7 @@ The bot uses a simple JSON file (`data/issues.json`) to track which Discord mess
 - Rotate tokens regularly
 - Use webhook signature verification (already implemented)
 - Run the bot with minimal required permissions
+- Docker container runs as non-root user (nodejs:1001) for security
 
 ## License
 
