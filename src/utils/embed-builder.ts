@@ -10,8 +10,8 @@ export function buildIssueEmbed(issue: GitHubIssue, owner: string, repo: string)
 
     // Add issue body
     if (issue.body) {
-        const truncatedBody = issue.body.length > 500
-            ? issue.body.substring(0, 500) + '...'
+        const truncatedBody = issue.body.length > 1900
+            ? issue.body.substring(0, 1900) + '...'
             : issue.body;
         embed.setDescription(truncatedBody);
     }
