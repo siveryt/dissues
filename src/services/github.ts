@@ -1,4 +1,5 @@
 import { Octokit } from '@octokit/rest';
+import { createAppAuth } from '@octokit/auth-app';
 import { config } from '../config';
 import { GitHubIssue } from '../types';
 
@@ -6,9 +7,17 @@ export class GitHubService {
     private octokit: Octokit;
 
     constructor() {
+        // Initialize Octokit with GitHub App authentication
         this.octokit = new Octokit({
-            auth: config.github.token,
+            authStrategy: createAppAuth,
+            auth: {
+                appId: config.github.appId,
+                privateKey: config.github.privateKey,
+                installationId: config.github.installationId,
+            },
         });
+
+        console.log('GitHub App authentication initialized');
     }
 
     async createIssue(

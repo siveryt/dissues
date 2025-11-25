@@ -14,7 +14,7 @@ A TypeScript Discord bot that integrates with GitHub to create and embed issues,
 
 - Node.js 18+ and npm
 - A Discord bot account and token ([Create one here](https://discord.com/developers/applications))
-- A GitHub Personal Access Token with `repo` scope ([Create one here](https://github.com/settings/tokens))
+- A GitHub App with Issues permissions ([Setup Guide](file:///Users/christian/Developer/dissues/GITHUB-APP-SETUP.md))
 - A public URL for webhook delivery (or ngrok for testing)
 
 ## Quick Start with Docker 🐳
@@ -93,14 +93,18 @@ Edit `.env` with your credentials:
 DISCORD_TOKEN=your_discord_bot_token_here
 DISCORD_CLIENT_ID=your_discord_application_id_here
 
-# GitHub Configuration
-GITHUB_TOKEN=ghp_your_github_token_here
-GITHUB_OWNER=your-username
-GITHUB_REPO=your-repo-name
+# GitHub App Configuration  
+GITHUB_APP_ID=your_github_app_id
+GITHUB_APP_INSTALLATION_ID=your_installation_id
+GITHUB_APP_PRIVATE_KEY_PATH=./github-app-private-key.pem
 
-# Webhook Server Configuration
+# GitHub Repositories
+GITHUB_REPOS=owner/repo1:Label 1,owner/repo2:Label 2
+GITHUB_DEFAULT_REPO=owner/repo1
+
+# Webhook Server
 WEBHOOK_PORT=3000
-WEBHOOK_SECRET=your_random_secret_here
+WEBHOOK_SECRET=your_random_secret
 WEBHOOK_PATH=/webhook/github
 ```
 
@@ -115,11 +119,17 @@ WEBHOOK_PATH=/webhook/github
    - Message Content Intent
 6. Use OAuth2 URL Generator to invite bot (select `bot` and `applications.commands` scopes)
 
-**Getting GitHub Token:**
-1. Go to [GitHub Settings > Tokens](https://github.com/settings/tokens)
-2. Click "Generate new token (classic)"
-3. Select the `repo` scope (full control of private repositories)
-4. Generate and copy the token
+**Setting up GitHub App:**
+
+See [GITHUB-APP-SETUP.md](file:///Users/christian/Developer/dissues/GITHUB-APP-SETUP.md) for complete step-by-step instructions.
+
+**Quick Summary:**
+1. Create GitHub App at https://github.com/settings/apps/new
+2. Set permissions: Issues (Read & Write)
+3. Generate and download private key
+4. Install app on your repositories
+5. Get App ID and Installation ID
+6. Configure in `.env`
 
 ### 3. Build the Project
 

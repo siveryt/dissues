@@ -14,7 +14,9 @@ interface Config {
         clientId: string;
     };
     github: {
-        token: string;
+        appId: string;
+        privateKey: string;
+        installationId: string;
         defaultRepo: Repository;
         repositories: Repository[];
     };
@@ -85,13 +87,36 @@ export const config: Config = (() => {
     const repositories = parseRepositories();
     const defaultRepo = getDefaultRepository(repositories);
 
+    // Read private key from file or environment variable
+    let privateKey = process.env.GITHUB_APP_PRIVATE_KEY || '';
+
+    // If private key path is provided, read from file
+    if (process.env.GITHUB_APP_PRIVATE_KEY_PATH) {
+        try {
+            const fs = require('fs');
+            privateKey = fs.readFileSync(process.env.GITHUB_APP_PRIVATE_KEY_PATH, 'utf-8');
+        } catch (error) {
+            console.error('Error reading private key file:', error);
+            throw new Error('Failed to read GitHub App private key file');
+        }
+    }
+
+    // Validate GitHub App configuration
+    if (!process.env.GITHUB_APP_ID || !privateKey || !process.env.GITHUB_APP_INSTALLATION_ID) {
+        throw new Error(
+            'Missing GitHub App configuration. Required: GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY (or GITHUB_APP_PRIVATE_KEY_PATH), and GITHUB_APP_INSTALLATION_ID'
+        );
+    }
+
     return {
         discord: {
             token: getEnvVar('DISCORD_TOKEN'),
             clientId: getEnvVar('DISCORD_CLIENT_ID'),
         },
         github: {
-            token: getEnvVar('GITHUB_TOKEN'),
+            appId: getEnvVar('GITHUB_APP_ID'),
+            privateKey: privateKey,
+            installationId: getEnvVar('GITHUB_APP_INSTALLATION_ID'),
             defaultRepo,
             repositories,
         },
